@@ -1,12 +1,23 @@
 // Tests for lib/parseChat.ts, using Node's built-in test runner.
-// No extra packages needed. Needs Node 22.18 or newer, which can run
-// .ts files directly.
+// Works on Node 18.17+ (the minimum Next.js 14 supports), no extra packages:
+// the repo's own "typescript" devDependency compiles parseChat.ts in memory,
+// so the tests do not depend on Node being able to run .ts files itself.
 //
-// Run from the repo root:  npm test
+// Run from the repo root (after npm install):  npm test
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { parseWhatsAppChat, formatTranscript } from "../lib/parseChat.ts";
+import { readFileSync } from "node:fs";
+import ts from "typescript";
+
+// Compile lib/parseChat.ts to plain JavaScript and import it from memory.
+const source = readFileSync(new URL("../lib/parseChat.ts", import.meta.url), "utf8");
+const { outputText } = ts.transpileModule(source, {
+  compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2020 },
+});
+const { parseWhatsAppChat, formatTranscript } = await import(
+  "data:text/javascript;base64," + Buffer.from(outputText).toString("base64")
+);
 
 test("parses the 'date, time - Sender: text' export format", () => {
   const raw = "12/05/2026, 10:42 AM - Career Counselor: Hi, hope you're doing well!";
