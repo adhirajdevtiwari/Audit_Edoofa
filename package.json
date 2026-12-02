@@ -6,7 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "test": "node --test tests/parseChat.test.mjs"
+    "test": "node --test tests/parseChat.test.mjs tests/prompt.test.mjs"
   },
   "dependencies": {
     "@google/genai": "^2.13.0",
